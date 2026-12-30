@@ -42,6 +42,8 @@ The proofreader can inspect a numerical projection of the sheet. It can delegate
 
 The [bridge](./bridge/bridge-actions.js) imports the public calculations only. Its calculator takes `pixels`, `placedMm`, `referenceMm`, `sourcePt`, `minimumPt` and `targetPpi`. There are no partner calls, file-writing actions or hosted MCP server.
 
+[Try the bridge client](https://brucehu-create.github.io/figurefit-web/examples/width-check.html) or read the [client source](./examples/width-check.js). Each button asks the actual action bridge to calculate a placement using six public numbers. The client checks the read-only catalog, prints the returned values and drops the connection. It has no model dependency. The hosted example calls a bridge under its own site. To test from another origin, serve the client and its runtime imports from a second local port, set its `bridgeURL` to the first site's absolute `bridge/action-bridge.html` URL, then inspect the six inputs and the response. Opening an HTML file directly from disk does not establish a web origin.
+
 ## Files and privacy
 
 - The editor decodes images in the browser. Limits include 20 MB and 12 megapixels per file, 24 megapixels per set. PNG and JPEG are re-encoded from visible pixels. A downloaded SVG **contains the images**. A report omits images and original filenames.

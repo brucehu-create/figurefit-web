@@ -165,7 +165,8 @@ function renderChecks(){
   const {current:p,limits,settings:r,best}=result
   const problem=p.failures[0], pass=p.status==='pass', missing=limits.unknown
   const conflict=limits.hi<limits.lo
-  const bad=p.cells.filter(cell=>problem==='type'?cell.lowText:cell.lowPpi).map(cell=>cell.id).join(', ')
+  const bad=p.cells.filter(cell=>cell.lowPpi).map(cell=>cell.id)
+  const affected=bad.length===1?'Panel '+bad[0]+' falls':bad.length===p.cells.length?'All panels fall':'Panels '+bad.join(', ')+' fall'
   const titles={
     type:say('Labels are too small','图内字号偏小'),
     density:say('Resolution is too low','印刷分辨率不足'),
@@ -176,7 +177,7 @@ function renderChecks(){
   const explanations={
     type:say('At '+p.width+' mm, the smallest label prints at '+fmt(p.knownPt)+' pt. The minimum is '+r.minPt+' pt.',
       '每幅图宽 '+p.width+' 毫米时，最小字号为 '+fmt(p.knownPt)+' 磅，低于设定的 '+r.minPt+' 磅。'),
-    density:say('Panel '+bad+' falls below '+r.minPpi+' ppi at this width.','图 '+bad+' 在当前宽度下低于 '+r.minPpi+' ppi。'),
+    density:say(affected+' below '+r.minPpi+' ppi at this width.','当前图宽下，图 '+bad.join('、')+' 的分辨率低于 '+r.minPpi+' ppi。'),
     height:say('The panel rows and letter bands need '+fmt(p.usedHeight)+' mm of the available '+r.height+' mm.','图件和字母标注共需 '+fmt(p.usedHeight)+' 毫米，版面可用高度为 '+r.height+' 毫米。'),
     pass:say('The stated type, image resolution and total height meet your limits.','按已填写的原稿参数，字号、分辨率和组图高度均符合设定标准。'),
     unknown:say('The pixel count is known. Mark the embedded type for each panel before relying on this check.','像素尺寸已读取。还需要逐幅确认原图中是否有文字及原始字号。')
