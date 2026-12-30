@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "figurefit",
+      "front_man": "proofreader",
+      "aliases": [
+        "figurefit",
+        "proofreader"
+      ],
+      "url": "figurefit"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

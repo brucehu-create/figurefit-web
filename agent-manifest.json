@@ -1,0 +1,82 @@
+{
+  "brand": "FigureFit Assistant",
+  "networks": [
+    {
+      "name": "figurefit",
+      "front_man": "proofreader",
+      "hocon": "./figurefit.network.json",
+      "description": "Check printed labels and resolution, then compare layouts without sending an image.",
+      "tags": [
+        "agentified-website",
+        "print",
+        "layout",
+        "accessibility"
+      ],
+      "sample_queries": [
+        "Why does my current sheet fail even with a high pixel density?",
+        "Compare the available grids for my sheet. Which layout keeps the largest readable panels?",
+        "Show how the public four-map example reaches its suggested size.",
+        "A panel is 900 pixels wide with 9 pt type at 72 mm. At 40 mm, will it meet 7 pt and 300 ppi?",
+        "Can you interpret my research findings or send my file to a publisher?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "figurefit",
+    "front_man": "proofreader",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#145ba3"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "figurefit",
+        "front_man": "proofreader",
+        "aliases": [
+          "figurefit",
+          "proofreader"
+        ],
+        "url": "figurefit"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "sample_proof",
+      "calculate_fit",
+      "inspect_sheet",
+      "compare_grids"
+    ]
+  }
+}

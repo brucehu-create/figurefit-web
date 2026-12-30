@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fit a figure to the printed page. Check type and effective resolution, compare grids and export a local plate.">
+<meta name="referrer" content="no-referrer">
+<title>FigureFit — Print layout</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assistant.css">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./workbench.js"></script>
+<script type="module" src="./site.js"></script>
+</head>
+<body>
+<a href="#work" class="skip" data-zh="跳至排版区">Skip to layout</a>
+<header><div class="wrap navbar">
+  <a href="#work" class="wordmark"><img alt="" height="28" width="28" src="./assets/mark.svg">FigureFit</a>
+  <span class="sep"></span><span class="product" data-zh="印刷版面检查">Print layout</span>
+  <nav aria-label="Navigation">
+    <button class="quiet" id="lang" type="button">中文</button>
+    <button class="quiet" id="how" data-zh="使用说明">Guide</button>
+    <a href="#assistant" class="chatlink"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17.5 3.5 21V7A4 4 0 0 1 7.5 3h10a3.5 3.5 0 0 1 3.5 3.5V14a3.5 3.5 0 0 1-3.5 3.5Z"/><path d="M8 8h8M8 12h5"/></svg><span data-zh="排版助手">Ask FigureFit</span></a>
+  </nav>
+</div></header>
+<main id="work" class="wrap">
+<noscript>FigureFit needs JavaScript to calculate physical layouts. No account or model is required for the layout editor.</noscript>
+<div class="intro">
+  <div><h1 id="project" data-zh="海岸地形图">Coastal relief</h1><p id="sourceCaption" class="secondary"></p></div>
+  <div class="buttons">
+    <button id="reset" class="quiet" data-zh="恢复示例">Reset example</button>
+    <button id="pick" class="outline"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h14a2 2 0 0 0 2-2v-2M12 15V3M7 8l5-5 5 5M3 15v4"/></svg><span data-zh="打开图片">Open images</span></button>
+    <input hidden id="files" type="file" accept="image/png,image/jpeg" multiple>
+  </div>
+</div>
+<p id="message" class="notice" role="alert" hidden></p>
+<div class="workbench">
+<div class="draft">
+  <div class="toolbar">
+    <div class="controls"><span data-zh="版宽">Sheet</span><div role="group" aria-label="Sheet width" class="segments" id="widths">
+      <button data-sheet="84">84 <small>mm</small></button><button data-sheet="172">172 <small>mm</small></button>
+      <button id="custom" data-zh="自定">Custom</button></div>
+    </div>
+    <div class="controls"><span data-zh="列数">Columns</span><div role="group" aria-label="Columns" class="segments" id="colset">
+      <button data-col="1">1</button><button data-col="2">2</button><button data-col="3">3</button><button data-col="4">4</button>
+    </div></div>
+    <button id="options" class="quiet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span data-zh="标准">Limits</span></button>
+  </div>
+  <div id="workspace" class="workspace">
+    <div class="stageTop"><span id="zoomStatus"></span><button class="quiet" id="expand" aria-label="Enlarge preview"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+    <div id="viewport">
+      <div id="board">
+        <div class="measure"><span id="measure"></span></div>
+        <div id="plate" role="group" aria-label="Print preview"></div>
+        <div class="baseMeasure" id="baseMeasure"></div>
+      </div>
+    </div>
+    <div id="drop" hidden data-zh="松开以打开 1 至 4 张 PNG 或 JPEG 图片">Drop 1–4 PNG or JPEG images here</div>
+  </div>
+  <div class="bottombar">
+    <button id="sources" class="bare"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span data-zh="原图与字号">Panel settings</span></button>
+    <div role="group" class="segments" aria-label="Width policy"><button id="fill" data-zh="排满">Fill width</button><button id="fit" data-zh="按限制缩放">Fit limits</button></div>
+  </div>
+</div>
+<aside id="results" aria-labelledby="verdict">
+  <div class="eyebrow"><span class="light"></span><span id="stateText" data-zh="排版检查">Print check</span></div>
+  <h2 id="verdict" aria-live="polite"></h2>
+  <p class="secondary" id="explain"></p>
+  <dl id="metrics"></dl>
+  <section class="band">
+    <h3 data-zh="每幅图可用的宽度">Usable panel width</h3>
+    <div id="interval"></div>
+    <div id="meter" aria-hidden="true"><div id="safe"></div><div id="pointer"></div></div>
+    <div class="axis"><span id="pointerLabel"></span><span id="whyRange"></span></div>
+  </section>
+  <div id="solution">
+    <p id="advice"></p>
+    <button id="apply" class="primary"></button>
+    <div id="exports"><button id="svg" class="primary" data-zh="导出 SVG 组图">Export SVG</button><button id="json" class="outline" data-zh="检查记录">Report</button></div>
+    <div class="steps"><button id="undo" class="bare" hidden data-zh="撤销调整">Undo change</button><a href="#layouts" data-zh="比较排版方案 ↓">Compare layouts ↓</a></div>
+  </div>
+</aside>
+</div>
+<p class="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span data-zh="原图和文件名留在浏览器内。字号由你填写，程序不识别图内文字。">Images and filenames stay in this browser. You supply type sizes. No text recognition is used.</span></p>
+<section id="layouts" class="section">
+  <div class="sectionHead"><h2 data-zh="比较排版方案">Compare layouts</h2><button id="saveReport" class="bare" data-zh="下载当前检查记录 ↓">Download current report ↓</button></div>
+  <p class="secondary" data-zh="每行按可用高度和分辨率计算最大图宽，精确到 0.1 毫米。选择一行即可预览。">Each row uses the largest width allowed by height and resolution, in 0.1 mm steps. Select a row to preview it.</p>
+  <div id="layoutRows"></div>
+</section>
+<section id="assistant" class="assistant section" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading" data-zh="询问排版助手">Ask FigureFit</h2>
+  <p class="secondary" data-zh="校图助手解释当前数值，排版助手比较可用的栏宽。对话为选用功能，排版和导出无需模型。">The proofreader checks your measurements. The layout planner compares grids. The editor and exports work without a model.</p>
+  <p class="assistant-note" data-zh="只有你主动发送提问时，对话和所需尺寸才会交给你选择的模型。模型服务可能计费。请勿输入私密内容。公开接口只提供示例和数字计算。">When you send a question, your messages and the necessary measurements go to your chosen model. Provider fees may apply. Keep private details out of chat. Other sites can only request the public example and a numeric calculation.</p>
+  <section class="verified" aria-labelledby="official-readout"><h3 id="official-readout" data-zh="本地计算结果">Local calculation</h3>
+    <p id="liveNow"></p><p id="liveSuggestion"></p>
+    <a href="#layouts" data-zh="核对所有排法 ↑">Check all layouts ↑</a>
+  </section>
+  <p id="assistant-status" role="status">Starting the assistant… The editor remains available independently.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+  <details id="publicLab"><summary data-zh="外站可以获取哪些信息？">What can another site see?</summary>
+    <p data-zh="下方是公开示例的实际数值。更换上面的图件后，示例仍然不变。外站还可以用六个数字计算单幅图的印刷尺寸。">These are the actual public example values. They stay the same when you replace your panels. The other public tool takes six numbers and calculates print fit.</p>
+    <div id="publicValues"></div><a class="bare" href="./agent-manifest.json">agent-manifest.json ↗</a>
+  </details>
+</section>
+<footer><span>FigureFit</span><span data-zh="示例宽度仅供演示，请按目标期刊要求设置。">The example uses illustrative limits. Check the target publication’s requirements.</span></footer>
+</main>
+<dialog id="settings">
+  <form id="editGrid">
+    <div class="sectionHead"><h2 data-zh="版面与检查标准">Sheet &amp; limits</h2><button type="button" class="quiet close" aria-label="Close">×</button></div>
+    <p class="secondary" data-zh="示例宽度为 84 和 172 毫米。可按实际版面自行调整。">The example widths are 84 and 172 mm. Set your own publication’s dimensions here.</p>
+    <div class="formGrid">
+      <label><span data-zh="版宽（毫米）">Sheet width (mm)</span><input id="sheet" type="number" min="25" max="450" step="0.1" required></label>
+      <label><span data-zh="最大高度（毫米）">Maximum height (mm)</span><input id="height" type="number" min="20" max="900" step="0.1" required></label>
+      <label><span data-zh="图间距（毫米）">Gutter (mm)</span><input id="gap" type="number" min="0" max="12" step="0.1" required></label>
+      <label><span data-zh="最小字号（磅）">Minimum type (pt)</span><input id="minPt" type="number" min="3" max="9" step="0.1" required></label>
+      <label><span data-zh="最低分辨率（ppi）">Minimum resolution (ppi)</span><input id="minPpi" type="number" min="72" max="2400" step="1" required></label>
+    </div>
+    <p class="secondary" data-zh="每行预留 5 毫米标注区。面板字母单独排印，字号固定为 9 磅。">Each row reserves 5 mm for separate 9 pt panel letters.</p>
+    <p class="notice" role="alert" id="gridProblem" hidden></p>
+    <div class="dialogButtons"><button type="button" class="quiet close" data-zh="取消">Cancel</button><button class="primary" type="submit" data-zh="应用">Apply limits</button></div>
+  </form>
+</dialog>
+<dialog id="editor">
+  <form id="editPanels">
+    <div class="sectionHead"><h2 data-zh="原图与字号">Panel settings</h2><button type="button" class="quiet close" aria-label="Close">×</button></div>
+    <p class="secondary" data-zh="请填写导出原图时的设计宽度，以及当时最小的图内字号。若不清楚，保留“待核实”。">Use the width the artwork was designed at and its smallest embedded type at that size. Leave unverified type as unknown.</p>
+    <div id="specRows"></div>
+    <p class="secondary" id="sampleNote" data-zh="示例图中的标签已经嵌入位图，原稿宽 72 毫米，字号 9 磅。打开自己的图片后可以填写相应参数。">The sample uses 9 pt labels embedded in a 72 mm design. Open your own images to enter other source values.</p>
+    <div class="dialogButtons"><button type="button" class="quiet close" data-zh="取消">Cancel</button><button id="checkPanels" class="primary" type="submit" data-zh="检查图件">Check panels</button></div>
+  </form>
+</dialog>
+<dialog id="guide">
+  <div class="sectionHead"><h2 data-zh="如何判断能否排下">How the proof works</h2><button type="button" class="quiet close" aria-label="Close">×</button></div>
+  <p data-zh="从一组示意图开始，或打开 1 至 4 张 PNG、JPEG 图片。单图上限 20 MB、1200 万像素，合计上限 2400 万像素。原图不会上传。">Try the synthetic coastlines or open 1–4 PNG or JPEG files. Limit each to 20 MB and 12 megapixels, with 24 megapixels total. No image is uploaded.</p>
+  <p data-zh="原图越小，单位长度内的像素就越多，但图中的字也会一起缩小。两项条件共同决定能用的图宽。">Making the same image smaller packs more pixels into every inch, but also shrinks the lettering. Both limits determine the usable width.</p>
+  <p class="formula" data-zh="有效分辨率 = 像素宽度 × 25.4 ÷ 印刷宽度（毫米）">Effective ppi = pixels across × 25.4 ÷ placed width in mm</p>
+  <p class="formula" data-zh="印刷字号 = 原字号 × 印刷宽度 ÷ 原稿宽度">Printed type = source pt × placed width ÷ source width</p>
+  <p data-zh="“排满”使用全部可用宽度。“按限制缩放”会在必要时留出边距。建议方案依次优先考虑图宽较大、版宽较窄、总高度较小的方案。原始宽高比始终保持不变。">Fill width uses the full space. Fit limits adds margins when resolution or height requires them. We prefer wider panels, then narrower sheets, then shorter grids. All panels keep their aspect ratios.</p>
+  <p data-zh="屏幕为缩放预览。SVG 使用毫米标注实体尺寸并内嵌图像，JSON 仅保留数字与检查结果。程序不判读科研内容。">Preview zoom is for the screen. The SVG has physical dimensions and contains your images. The JSON report contains measurements and checks only. This tool cannot interpret research.</p>
+</dialog>
+<dialog id="large"><div class="sectionHead"><h2 data-zh="放大预览">Enlarged proof</h2><button class="quiet close" aria-label="Close">×</button></div><div id="largePaper"></div></dialog>
+</body></html>
